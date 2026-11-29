@@ -23,6 +23,15 @@ Content-Type: application/json
 
 ###
 
+POST {{CardPlay.Api_HostAddress}}/api/cartoes/00000000-0000-0000-0000-000000000000/compras
+Content-Type: application/json
+
+{
+  "produtoId": "6f1c2a7e-0c4a-4b1d-9e2f-1a2b3c4d5e6f"
+}
+
+###
+
 GET {{CardPlay.Api_HostAddress}}/api/cartoes/00000000-0000-0000-0000-000000000000/movimentacoes
 
 ###

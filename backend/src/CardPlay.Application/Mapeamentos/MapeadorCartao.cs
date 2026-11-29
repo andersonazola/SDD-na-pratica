@@ -22,9 +22,13 @@ public static class MapeadorCartao
         return new MovimentacaoResposta
         {
             Id = movimentacao.Id,
+            Tipo = movimentacao.Tipo.ToString(),
             Valor = movimentacao.Valor,
             Descricao = movimentacao.Descricao,
-            DataHora = movimentacao.DataHora
+            DataHora = movimentacao.DataHora,
+            ProdutoId = movimentacao.ProdutoId,
+            NomeProduto = movimentacao.NomeProduto,
+            Quantidade = movimentacao.Quantidade
         };
     }
 }

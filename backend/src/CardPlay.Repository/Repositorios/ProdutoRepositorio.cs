@@ -21,4 +21,11 @@ public class ProdutoRepositorio : IProdutoRepositorio
             .OrderBy(produto => produto.Nome)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<Produto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _contexto.Produtos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(produto => produto.Id == id, cancellationToken);
+    }
 }

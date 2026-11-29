@@ -51,6 +51,26 @@ public class Cartao
         return movimentacao;
     }
 
+    public MovimentacaoCartao Comprar(Produto produto)
+    {
+        ArgumentNullException.ThrowIfNull(produto);
+
+        if (!produto.Disponivel || produto.Preco <= 0)
+        {
+            throw new ProdutoIndisponivelException();
+        }
+
+        if (Saldo < produto.Preco)
+        {
+            throw new SaldoInsuficienteException();
+        }
+
+        Saldo -= produto.Preco;
+        var movimentacao = MovimentacaoCartao.CriarCompra(Id, produto);
+        _movimentacoes.Add(movimentacao);
+        return movimentacao;
+    }
+
     private static string GerarCodigoAmigavel()
     {
         const string alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

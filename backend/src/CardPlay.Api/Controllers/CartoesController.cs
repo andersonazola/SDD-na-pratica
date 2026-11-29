@@ -48,6 +48,19 @@ public class CartoesController : ControllerBase
         return Ok(cartao);
     }
 
+    [HttpPost("{id:guid}/compras")]
+    [ProducesResponseType(typeof(CartaoResposta), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CartaoResposta>> Comprar(
+        Guid id,
+        [FromBody] CompraRequisicao requisicao,
+        CancellationToken cancellationToken)
+    {
+        var cartao = await _cartaoServico.ComprarAsync(id, requisicao, cancellationToken);
+        return Ok(cartao);
+    }
+
     [HttpGet("{id:guid}/movimentacoes")]
     [ProducesResponseType(typeof(IReadOnlyCollection<MovimentacaoResposta>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

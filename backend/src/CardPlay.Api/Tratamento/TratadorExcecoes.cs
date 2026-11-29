@@ -11,19 +11,25 @@ public class TratadorExcecoes : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (status, titulo) = exception switch
+        var (status, titulo, detalhe) = exception switch
         {
-            RecargaInvalidaException or NomeTitularInvalidoException => (StatusCodes.Status400BadRequest, "Requisição inválida"),
-            CartaoNaoEncontradoException => (StatusCodes.Status404NotFound, "Recurso não encontrado"),
-            _ => (StatusCodes.Status500InternalServerError, "Erro interno")
+            RecargaInvalidaException
+                or NomeTitularInvalidoException
+                or SaldoInsuficienteException
+                or ProdutoIndisponivelException
+                => (StatusCodes.Status400BadRequest, "Requisição inválida", exception.Message),
+            CartaoNaoEncontradoException
+                or ProdutoNaoEncontradoException
+                => (StatusCodes.Status404NotFound, "Recurso não encontrado", exception.Message),
+            _ => (StatusCodes.Status500InternalServerError, "Erro interno", "Não foi possível concluir a operação. Tente novamente.")
         };
 
         var problema = new ProblemDetails
         {
             Status = status,
             Title = titulo,
-            Detail = exception.Message,
-            Type = exception.GetType().Name
+            Detail = detalhe,
+            Type = status == StatusCodes.Status500InternalServerError ? "ErroInterno" : exception.GetType().Name
         };
 
         httpContext.Response.StatusCode = status;

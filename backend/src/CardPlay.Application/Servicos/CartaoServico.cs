@@ -10,10 +10,12 @@ namespace CardPlay.Application.Servicos;
 public class CartaoServico : ICartaoServico
 {
     private readonly ICartaoRepositorio _cartaoRepositorio;
+    private readonly IProdutoRepositorio _produtoRepositorio;
 
-    public CartaoServico(ICartaoRepositorio cartaoRepositorio)
+    public CartaoServico(ICartaoRepositorio cartaoRepositorio, IProdutoRepositorio produtoRepositorio)
     {
         _cartaoRepositorio = cartaoRepositorio;
+        _produtoRepositorio = produtoRepositorio;
     }
 
     public async Task<CartaoResposta> SolicitarAsync(
@@ -39,6 +41,24 @@ public class CartaoServico : ICartaoServico
     {
         var cartao = await ObterCartaoAsync(id, cancellationToken);
         var movimentacao = cartao.Recarregar(requisicao.Valor, requisicao.Descricao);
+        _cartaoRepositorio.AdicionarMovimentacao(movimentacao);
+        await _cartaoRepositorio.SalvarAlteracoesAsync(cancellationToken);
+        return MapeadorCartao.ParaResposta(cartao);
+    }
+
+    public async Task<CartaoResposta> ComprarAsync(
+        Guid id,
+        CompraRequisicao requisicao,
+        CancellationToken cancellationToken = default)
+    {
+        var cartao = await ObterCartaoAsync(id, cancellationToken);
+        var produto = await _produtoRepositorio.ObterPorIdAsync(requisicao.ProdutoId, cancellationToken);
+        if (produto is null)
+        {
+            throw new ProdutoNaoEncontradoException(requisicao.ProdutoId);
+        }
+
+        var movimentacao = cartao.Comprar(produto);
         _cartaoRepositorio.AdicionarMovimentacao(movimentacao);
         await _cartaoRepositorio.SalvarAlteracoesAsync(cancellationToken);
         return MapeadorCartao.ParaResposta(cartao);

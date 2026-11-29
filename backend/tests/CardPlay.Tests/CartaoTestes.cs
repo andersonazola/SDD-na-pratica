@@ -74,4 +74,99 @@ public class CartaoTestes
 
         Assert.Equal("Recarga", Assert.Single(cartao.Movimentacoes).Descricao);
     }
+
+    [Fact]
+    public void Recarregar_ValorValido_RegistraMovimentacaoDoTipoRecarga()
+    {
+        var cartao = Cartao.Solicitar("Fabio");
+
+        cartao.Recarregar(10m, null);
+
+        var movimentacao = Assert.Single(cartao.Movimentacoes);
+        Assert.Equal(TipoMovimentacao.Recarga, movimentacao.Tipo);
+        Assert.Null(movimentacao.ProdutoId);
+        Assert.Null(movimentacao.NomeProduto);
+        Assert.Null(movimentacao.Quantidade);
+    }
+
+    private static Produto CriarProduto(decimal preco, bool disponivel = true, string nome = "Fone Bluetooth")
+    {
+        return new Produto(Guid.NewGuid(), nome, "Descrição", preco, "headphones", disponivel);
+    }
+
+    [Fact]
+    public void Comprar_ComSaldoSuficiente_DebitaSaldoERegistraMovimentacaoDeCompra()
+    {
+        var cartao = Cartao.Solicitar("Gabi");
+        cartao.Recarregar(50m, null);
+        var produto = CriarProduto(20m);
+
+        cartao.Comprar(produto);
+
+        Assert.Equal(30m, cartao.Saldo);
+        Assert.Equal(2, cartao.Movimentacoes.Count);
+        var compra = Assert.Single(cartao.Movimentacoes, m => m.Tipo == TipoMovimentacao.Compra);
+        Assert.Equal(20m, compra.Valor);
+        Assert.Equal(produto.Id, compra.ProdutoId);
+        Assert.Equal("Fone Bluetooth", compra.NomeProduto);
+        Assert.Equal(1, compra.Quantidade);
+        Assert.Equal(cartao.Id, compra.CartaoId);
+        Assert.Equal("Compra: Fone Bluetooth", compra.Descricao);
+        Assert.Equal(DateTimeKind.Utc, compra.DataHora.Kind);
+        Assert.True(compra.DataHora <= DateTime.UtcNow);
+    }
+
+    [Fact]
+    public void Comprar_ComSaldoIgualAoPreco_ZeraSaldoERegistraCompra()
+    {
+        var cartao = Cartao.Solicitar("Hugo");
+        cartao.Recarregar(20m, null);
+
+        cartao.Comprar(CriarProduto(20m));
+
+        Assert.Equal(0m, cartao.Saldo);
+        Assert.Single(cartao.Movimentacoes, m => m.Tipo == TipoMovimentacao.Compra);
+    }
+
+    [Fact]
+    public void Comprar_ComSaldoInsuficiente_RejeitaSemAlterarSaldoNemHistorico()
+    {
+        var cartao = Cartao.Solicitar("Iara");
+        cartao.Recarregar(10m, null);
+
+        Assert.Throws<SaldoInsuficienteException>(() => cartao.Comprar(CriarProduto(20m)));
+
+        Assert.Equal(10m, cartao.Saldo);
+        Assert.Single(cartao.Movimentacoes);
+        Assert.DoesNotContain(cartao.Movimentacoes, m => m.Tipo == TipoMovimentacao.Compra);
+    }
+
+    [Theory]
+    [InlineData(20, false)]
+    [InlineData(0, true)]
+    [InlineData(-5, true)]
+    public void Comprar_ComProdutoIndisponivelOuPrecoInvalido_RejeitaSemAlterarEstado(decimal preco, bool disponivel)
+    {
+        var cartao = Cartao.Solicitar("Joao");
+        cartao.Recarregar(50m, null);
+
+        Assert.Throws<ProdutoIndisponivelException>(() => cartao.Comprar(CriarProduto(preco, disponivel)));
+
+        Assert.Equal(50m, cartao.Saldo);
+        Assert.Single(cartao.Movimentacoes);
+    }
+
+    [Fact]
+    public void Comprar_ComNomeDeProdutoNoLimiteDe80Caracteres_MantemDescricaoDentroDe120()
+    {
+        var cartao = Cartao.Solicitar("Karen");
+        cartao.Recarregar(50m, null);
+        var nome = new string('P', 80);
+
+        var compra = cartao.Comprar(CriarProduto(10m, nome: nome));
+
+        Assert.Equal($"Compra: {nome}", compra.Descricao);
+        Assert.True(compra.Descricao.Length <= 120);
+        Assert.Equal(nome, compra.NomeProduto);
+    }
 }

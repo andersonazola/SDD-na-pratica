@@ -22,7 +22,24 @@ public class MovimentacaoCartaoConfiguracao : IEntityTypeConfiguration<Movimenta
             .IsRequired()
             .HasMaxLength(120);
 
+        builder.Property(movimentacao => movimentacao.Tipo)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired()
+            .HasDefaultValue(TipoMovimentacao.Recarga)
+            .HasSentinel((TipoMovimentacao)0);
+
+        builder.Property(movimentacao => movimentacao.ProdutoId);
+
+        builder.Property(movimentacao => movimentacao.NomeProduto)
+            .HasMaxLength(80);
+
+        builder.Property(movimentacao => movimentacao.Quantidade);
+
         builder.Property(movimentacao => movimentacao.DataHora)
+            .HasConversion(
+                valor => valor,
+                valor => DateTime.SpecifyKind(valor, DateTimeKind.Utc))
             .IsRequired();
     }
 }
