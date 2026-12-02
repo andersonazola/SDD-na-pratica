@@ -6,10 +6,14 @@ import { formatarMoeda } from '../util/formatacao';
 type Propriedades = {
   produto: Produto;
   layout?: 'grade' | 'lista';
+  onComprar?: (produto: Produto) => void;
+  desabilitado?: boolean;
 };
 
-export function CardProduto({ produto, layout = 'grade' }: Propriedades) {
+export function CardProduto({ produto, layout = 'grade', onComprar, desabilitado = false }: Propriedades) {
   const lista = layout === 'lista';
+  const compravel = produto.disponivel && Boolean(onComprar);
+  const botaoDesabilitado = !compravel || desabilitado;
 
   return (
     <View style={[estilos.card, lista && estilos.cardLista]}>
@@ -18,9 +22,22 @@ export function CardProduto({ produto, layout = 'grade' }: Propriedades) {
         <Text style={estilos.nome}>{produto.nome}</Text>
         <Text style={[estilos.descricao, lista && estilos.descricaoLista]}>{produto.descricaoCurta}</Text>
         <Text style={estilos.preco}>{formatarMoeda(produto.preco)}</Text>
-        <Pressable disabled style={estilos.botao}>
-          <Text style={estilos.botaoTexto}>Usar cartão</Text>
-          <Text style={estilos.emBreve}>Em breve</Text>
+        <Pressable
+          disabled={botaoDesabilitado}
+          onPress={() => {
+            if (compravel && onComprar) {
+              onComprar(produto);
+            }
+          }}
+          style={[
+            estilos.botao,
+            compravel ? estilos.botaoAtivo : estilos.botaoIndisponivel,
+            compravel && desabilitado && estilos.botaoDesabilitado,
+          ]}
+        >
+          <Text style={compravel ? estilos.botaoTextoAtivo : estilos.botaoTextoIndisponivel}>
+            {produto.disponivel ? 'Usar cartão' : 'Indisponível'}
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -80,19 +97,26 @@ const estilos = StyleSheet.create({
   },
   botao: {
     marginTop: 14,
-    backgroundColor: cores.azulSuave,
     borderRadius: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     alignItems: 'center',
+  },
+  botaoAtivo: {
+    backgroundColor: cores.laranja,
+  },
+  botaoIndisponivel: {
+    backgroundColor: cores.azulSuave,
     opacity: 0.85,
   },
-  botaoTexto: {
-    color: cores.azul,
+  botaoDesabilitado: {
+    opacity: 0.55,
+  },
+  botaoTextoAtivo: {
+    color: cores.noDestaque,
     fontWeight: '700',
   },
-  emBreve: {
-    color: cores.tintaSuave,
-    fontSize: 11,
-    marginTop: 2,
+  botaoTextoIndisponivel: {
+    color: cores.azul,
+    fontWeight: '700',
   },
 });

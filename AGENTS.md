@@ -9,7 +9,7 @@ Alunos que ainda não têm o ambiente: o primeiro material é o `COMECEPORAQUI.m
 1. Leia este arquivo, o `README.md`, `docs/architecture.md` e `docs/ui.md`. Para setup de máquina, leia `COMECEPORAQUI.md`.
 2. Explore a estrutura atual e o Git. Não sobrescreva trabalho existente.
 3. Entenda o impacto da mudança. Prefira o menor diff que resolva o problema.
-4. Não implemente a compra de produtos enquanto ela estiver só no backlog.
+4. Não implemente novas demandas do backlog enquanto estiverem sem critérios aprovados.
 
 Este projeto ensina o ciclo **Entender → Planejar → Desenvolver → Validar → Entregar → Evoluir**. Planeje antes de implementar.
 
@@ -28,7 +28,7 @@ Não crie referências circulares. Domain não referencia ASP.NET, EF Core nem o
 
 ### Responsabilidades
 
-- **Domain:** entidades (`Cartao`, `MovimentacaoCartao`, `Produto`) e regras essenciais. Recarga com valor `<= 0` é inválida. O saldo e a movimentação nascem juntos no domínio.
+- **Domain:** entidades (`Cartao`, `MovimentacaoCartao`, `Produto`) e regras essenciais. Recarga com valor `<= 0` é inválida; compra exige produto disponível com preço `> 0` e `saldo >= preço` (nunca negativo). O saldo e a movimentação nascem juntos no domínio.
 - **Application:** DTOs, contratos, mapeamentos e **orquestração dos casos de uso**. Sem infraestrutura e sem clientes HTTP externos.
 - **Repository:** DbContext, EF Core, SQLite, migrations, seed de produtos, repositórios concretos.
 - **Services:** apenas clientes de APIs e serviços externos. Nesta versão não há integrações externas; não coloque casos de uso aqui.
@@ -50,8 +50,8 @@ Código em português (`Cartao`, `Produto`, `CartoesController`, `/api/cartoes`)
 - Valores monetários são `decimal`.
 - Datas em UTC.
 - Não armazene PAN, CVV, credenciais ou secrets.
-- Não implemente compra, estoque, carrinho, checkout, autenticação ou integração bancária nesta versão.
-- O botão “Usar cartão” / “Comprar” no mobile deve permanecer visível e desabilitado até a demanda ser explicitamente implementada.
+- Não implemente estoque, carrinho, múltiplas unidades, cancelamento, estorno, checkout, autenticação ou integração bancária nesta versão.
+- A compra no mobile ocorre a partir do botão “Usar cartão” no catálogo com modal de confirmação exibindo produto e valor antes do débito.
 
 ## Persistência
 
@@ -62,7 +62,7 @@ A API aplica migrations na subida. Novas migrations:
 dotnet ef migrations add Nome --project backend/src/CardPlay.Repository --startup-project backend/src/CardPlay.Api --output-dir Migrations
 ```
 
-Uma recarga precisa persistir saldo e movimentação no mesmo `SaveChanges`.
+Recargas e compras precisam persistir saldo e movimentação no mesmo `SaveChanges`.
 
 ## Frontend
 
@@ -98,6 +98,9 @@ Mínimo esperado:
 - recarga com valor `<= 0` rejeitada
 - saldo atualizado após recarga
 - movimentação correspondente registrada
+- compra com saldo suficiente e com saldo igual ao preço (saldo final zero)
+- compra com saldo insuficiente, cartão/produto inexistente ou indisponível rejeitada sem alterar saldo
+- persistência atômica e rollback em falha (SQLite)
 
 ## Validação
 

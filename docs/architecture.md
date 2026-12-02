@@ -66,7 +66,7 @@ O Api é o composition root: registra `DbContext`, repositórios e, no futuro, c
 
 ## Por que Application e Services estão separados
 
-Application guarda contratos, DTOs e a orquestração interna (solicitar cartão, recarregar, listar produtos).
+Application guarda contratos, DTOs e a orquestração interna (solicitar cartão, recarregar, comprar produto com saldo, listar movimentações e produtos).
 
 Services consome APIs que **não** pertencem ao CardPlay. Não implementa caso de uso. Fica no mesmo nível do Repository.
 
@@ -75,10 +75,10 @@ Sem essa regra, a camada Services vira um segundo Application e a dependência c
 ## Modelo
 
 - **Cartao:** id, nome do titular, código amigável (`CP-XXXXXX`), saldo (`decimal`) e data de criação.
-- **MovimentacaoCartao:** valor, descrição e data/hora. Nesta versão, só recargas.
+- **MovimentacaoCartao:** tipo (`Recarga` ou `Compra`), valor, descrição, data/hora (UTC) e, para compras, `ProdutoId`, `NomeProduto` e `Quantidade` (`1`).
 - **Produto:** nome, descrição curta, preço, ícone/emoji e disponibilidade. Os registros iniciais vêm de seed, não de uma tela admin.
 
-A recarga é um método do domínio. Se o valor for menor ou igual a zero, o domínio rejeita. Caso contrário, soma o saldo e cria a movimentação. O repositório grava os dois no mesmo `SaveChanges`.
+A recarga e a compra são métodos do domínio (`Cartao.Recarregar` e `Cartao.Comprar`). Na recarga, valores `<= 0` são rejeitados; na compra, exige-se produto disponível com preço `> 0` e saldo suficiente (`saldo >= preço`, nunca negativo). Em ambos os casos, a atualização do saldo e a criação da movimentação nascem juntas no domínio e o repositório grava as duas no mesmo `SaveChanges`.
 
 ## Frontend
 

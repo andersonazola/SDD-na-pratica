@@ -4,7 +4,7 @@
 
 Projeto-base do curso **Desenvolvimento de Software com IA**.
 
-CardPlay é uma plataforma lúdica pequena: a pessoa solicita um cartão virtual interno, adiciona saldo com uma recarga simulada e consulta um catálogo de produtos. O cartão **não** é um cartão bancário. Não há PAN, CVV, banco, gateway nem compra nesta versão.
+CardPlay é uma plataforma lúdica pequena: a pessoa solicita um cartão virtual interno, adiciona saldo com uma recarga simulada, consulta um catálogo de produtos e pode comprar produtos disponíveis usando o saldo do cartão. O cartão **não** é um cartão bancário. Não há PAN, CVV, banco nem gateway nesta versão.
 
 O objetivo não é uma arquitetura impressionante. É um repositório simples, compreensível e adequado para ensinar o ciclo:
 
@@ -17,11 +17,11 @@ O prompt que originou este estado inicial está em [docs/exemplo-prompt-criacao.
 - Solicitar um cartão informando o nome
 - Visualizar titular, código amigável e saldo
 - Recarregar saldo (valor maior que zero)
-- Consultar o histórico de recargas
+- Consultar o histórico de recargas e compras
 - Ver produtos cadastrados por seed
-- Perceber que a compra é uma funcionalidade futura (botão visível e desabilitado)
+- Comprar 1 unidade de um produto disponível usando o saldo do cartão, com modal de confirmação antes do débito
 
-A demanda de compra está apenas no [docs/backlog.md](docs/backlog.md).
+Demandas e histórico de evolução: [docs/backlog.md](docs/backlog.md).
 
 ## Arquitetura resumida
 
@@ -156,7 +156,7 @@ Regras completas: [docs/ui.md](docs/ui.md).
 dotnet test backend/CardPlay.sln
 ```
 
-Os testes cobrem criação válida de cartão, recarga inválida, atualização de saldo e registro da movimentação.
+Os testes cobrem criação válida de cartão, recarga inválida, atualização de saldo, registro de movimentações, regras de compra com saldo (suficiente, igual ao preço, insuficiente, cartão/produto inexistente e indisponível) e persistência atômica/rollback em SQLite.
 
 ## Endpoints
 
@@ -165,7 +165,6 @@ Os testes cobrem criação válida de cartão, recarga inválida, atualização 
 | POST | `/api/cartoes` | Solicitar cartão |
 | GET | `/api/cartoes/{id}` | Consultar cartão |
 | POST | `/api/cartoes/{id}/recargas` | Recarga |
-| GET | `/api/cartoes/{id}/movimentacoes` | Histórico |
+| POST | `/api/cartoes/{id}/compras` | Compra de produto com saldo |
+| GET | `/api/cartoes/{id}/movimentacoes` | Histórico (recargas e compras) |
 | GET | `/api/produtos` | Catálogo |
-
-Não existe endpoint de compra.

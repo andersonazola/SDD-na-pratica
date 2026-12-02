@@ -14,6 +14,10 @@ export const cartaoApi = {
     return clienteHttp.post<Cartao>(`/api/cartoes/${id}/recargas`, { valor, descricao });
   },
 
+  comprar(id: string, produtoId: string): Promise<Cartao> {
+    return clienteHttp.post<Cartao>(`/api/cartoes/${id}/compras`, { produtoId });
+  },
+
   listarMovimentacoes(id: string): Promise<Movimentacao[]> {
     return clienteHttp.get<Movimentacao[]>(`/api/cartoes/${id}/movimentacoes`);
   },

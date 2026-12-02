@@ -11,6 +11,7 @@ type CartaoContextoValor = {
   erro: string | null;
   solicitar: (nomeTitular: string) => Promise<void>;
   recarregar: (valor: number, descricao?: string) => Promise<void>;
+  comprar: (produtoId: string) => Promise<void>;
   atualizar: () => Promise<void>;
 };
 
@@ -94,9 +95,27 @@ export function CartaoProvider({ children }: { children: ReactNode }) {
     setMovimentacoes(historico);
   }, [cartao]);
 
+  const comprar = useCallback(async (produtoId: string) => {
+    if (!cartao) {
+      throw new Error('Solicite um cartão antes de comprar.');
+    }
+
+    setErro(null);
+    const atualizado = await cartaoApi.comprar(cartao.id, produtoId);
+    setCartao(atualizado);
+
+    try {
+      const historico = await cartaoApi.listarMovimentacoes(cartao.id);
+      setMovimentacoes(historico);
+    } catch {
+      // A compra já foi confirmada pelo servidor e o saldo atualizado;
+      // não reportar falha de compra se apenas a recarga do histórico falhar (RSK-09).
+    }
+  }, [cartao]);
+
   const valor = useMemo(
-    () => ({ cartao, movimentacoes, carregando, erro, solicitar, recarregar, atualizar }),
-    [cartao, movimentacoes, carregando, erro, solicitar, recarregar, atualizar],
+    () => ({ cartao, movimentacoes, carregando, erro, solicitar, recarregar, comprar, atualizar }),
+    [cartao, movimentacoes, carregando, erro, solicitar, recarregar, comprar, atualizar],
   );
 
   return <CartaoContexto.Provider value={valor}>{children}</CartaoContexto.Provider>;

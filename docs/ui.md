@@ -16,7 +16,7 @@ Vermelho (`coral`) fica só para erro, para não se misturar com o laranja.
 | `superficie` | `#FFFFFF` | Cartões de conteúdo e barra inferior |
 | `azul` | `#1D5AA6` | Aba ativa, “Olá!”, botão futuro |
 | `azulEscuro` | `#163E75` | Cartão virtual |
-| `azulSuave` | `#E4EEF9` | Fundo do botão desabilitado “Usar cartão” |
+| `azulSuave` | `#E4EEF9` | Botão secundário (“Cancelar”), avisos e produto indisponível |
 | `laranja` | `#E86A17` | Botões de ação, chips, preços |
 | `laranjaEscuro` | `#C2510C` | Ênfase extra do laranja |
 | `laranjaSuave` | `#F8E4D2` | Superfície auxiliar quente |
@@ -33,7 +33,7 @@ Vermelho (`coral`) fica só para erro, para não se misturar com o laranja.
 - A barra inferior precisa mostrar ícone e rótulo por completo. Ela fica acima da área segura (home indicator / barra do sistema). Não use altura tão baixa que corte o texto.
 - O conteúdo das telas respeita o recorte superior (notch / status bar) via `usePaddingTela`.
 - Catálogo em tela estreita (menos de 720px): **um produto por linha**, layout de lista. Em telas largas: grade de duas colunas.
-- Botão **Usar cartão** permanece visível, desabilitado e marcado como **Em breve**. Não implementar compra.
+- Botão **Usar cartão** fica ativo em `laranja` para produtos disponíveis (quando há cartão ativo) e abre um modal de confirmação exibindo produto, quantidade (`1 unidade`), valor a debitar e saldo atual antes de efetivar a compra. Produtos indisponíveis exibem botão desabilitado em `azulSuave` com o rótulo **Indisponível**.
 - Recarga mostra o saldo atual, sugestões de valor e mensagem de sucesso ou erro.
 - Sem animações ou bibliotecas de UI pesadas. Tipografia clara, cantos arredondados, bastante espaço.
 - A URL da API não aparece nas telas; só em `mobile/src/config/ambiente.ts`.
