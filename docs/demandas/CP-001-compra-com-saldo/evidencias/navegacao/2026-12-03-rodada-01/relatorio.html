@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CP-001 · Relatório de Validação por Navegação Web — CardPlay</title>
+  <style>
+    :root {
+      --fundo: #F3F6FB;
+      --superficie: #FFFFFF;
+      --azul: #1D5AA6;
+      --azul-escuro: #163E75;
+      --azul-suave: #E4EEF9;
+      --laranja: #E86A17;
+      --laranja-escuro: #C2510C;
+      --laranja-suave: #F8E4D2;
+      --ouro: #FFB86B;
+      --coral: #C43C2C;
+      --coral-suave: #FDECEC;
+      --verde: #166534;
+      --verde-suave: #DCFCE7;
+      --amarelo: #854D0E;
+      --amarelo-suave: #FEF9C3;
+      --cinza-badge: #475569;
+      --cinza-suave: #E2E8F0;
+      --tinta: #1B2430;
+      --tinta-suave: #5B6775;
+      --linha: #D7E2F0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--tinta);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+      color: #F4F8FF;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--laranja);
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .brand {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ouro);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0;
+      color: #C5D7F0;
+      font-size: 0.98rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      color: #E4EEF9;
+    }
+    .meta-grid strong { color: #FFFFFF; }
+
+    main { padding: 26px 0 56px; }
+
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(22, 62, 117, 0.05);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.28rem;
+      color: var(--azul-escuro);
+      border-bottom: 1px solid var(--linha);
+      padding-bottom: 8px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      color: var(--tinta);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .kpi-val {
+      display: block;
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--tinta-suave);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi.passou .kpi-val { color: var(--verde); }
+    .kpi.falhou .kpi-val { color: var(--coral); }
+    .kpi.bloqueado .kpi-val { color: var(--amarelo); }
+    .kpi.nao-exec .kpi-val { color: var(--cinza-badge); }
+    .kpi.total .kpi-val { color: var(--azul); }
+    .kpi.evid .kpi-val { color: var(--laranja); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-passou { background: var(--verde-suave); color: var(--verde); }
+    .badge-falhou { background: var(--coral-suave); color: var(--coral); }
+    .badge-bloqueado { background: var(--amarelo-suave); color: var(--amarelo); }
+    .badge-nao-executado { background: var(--cinza-suave); color: var(--cinza-badge); }
+    .badge-prio { background: var(--azul-suave); color: var(--azul-escuro); }
+    .badge-ok { background: var(--laranja-suave); color: var(--laranja-escuro); }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--linha);
+      vertical-align: top;
+    }
+    th {
+      background: var(--fundo);
+      color: var(--azul-escuro);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #F9FBFE; }
+    a { color: var(--azul); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .filter-btn {
+      border: 1px solid var(--linha);
+      background: var(--fundo);
+      color: var(--tinta);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--azul); color: var(--azul); }
+    .filter-btn.active {
+      background: var(--azul);
+      color: #FFFFFF;
+      border-color: var(--azul);
+    }
+    .filter-count {
+      margin-left: auto;
+      font-size: 0.86rem;
+      color: var(--tinta-suave);
+      font-weight: 600;
+    }
+
+    .scenario-card {
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .scenario-card.hidden { display: none; }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .scenario-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .scenario-id {
+      font-weight: 800;
+      color: var(--azul-escuro);
+      font-size: 1rem;
+    }
+    .scenario-meta {
+      font-size: 0.84rem;
+      color: var(--tinta-suave);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .compare-box {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .compare-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+    }
+    .compare-box.obs {
+      background: #F4FBF6;
+      border-color: #BBF7D0;
+    }
+    .compare-box.obs h4 { color: var(--verde); }
+    .tech-note {
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border-left: 3px solid var(--azul);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      color: var(--tinta);
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84em;
+      background: #EDF2F7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fundo);
+      display: flex;
+      flex-direction: column;
+    }
+    figure img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      cursor: zoom-in;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--linha);
+    }
+    figcaption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--azul-suave);
+      color: var(--azul-escuro);
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+    .callout.warn {
+      background: var(--laranja-suave);
+      border-color: var(--ouro);
+      color: var(--tinta);
+    }
+    ul { margin: 8px 0 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      color: var(--tinta-suave);
+      background: var(--fundo);
+      border-radius: 12px;
+      border: 1px dashed var(--linha);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--linha);
+    }
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .lightbox-close {
+      background: var(--azul);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--tinta-suave);
+      font-size: 0.84rem;
+      padding: 16px 0 32px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <span class="brand">CardPlay · CP-001 · Evidências Reais de Navegação Web</span>
+      <h1>Relatório de Validação — Compra de Produto com Saldo</h1>
+      <p class="subtitle">Execução interativa no Google Chrome local visível (Expo Web + API ASP.NET Core + SQLite) sem dependências externas.</p>
+      <div class="meta-grid">
+        <div><strong>Rodada:</strong> 2026-12-03-rodada-01</div>
+        <div><strong>Branch / Commit:</strong> CP-001-compra-com-saldo @ c5dda48</div>
+        <div><strong>Início (servidores):</strong> 03/12/2026 22:17:38 -03:00</div>
+        <div><strong>Início (Chrome) / Fim:</strong> 23:16:40 → 23:42:09 -03:00</div>
+        <div><strong>URLs:</strong> http://localhost:8081/ · http://localhost:5080</div>
+        <div><strong>Viewports:</strong> 1280×800 · 390×844 · 360×640</div>
+        <div><strong>Runtime:</strong> .NET 10.0.404 · Node v24.18.0 · Chrome DevTools</div>
+        <div><strong>Cartão Fictício:</strong> Ana Teste CP001 (CP-BPMESK)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="resumo">
+      <h2>1. Resumo Executivo</h2>
+      <div class="kpi-grid">
+        <div class="kpi total"><span class="kpi-val">10</span><span class="kpi-label">Planejado</span></div>
+        <div class="kpi total"><span class="kpi-val">10</span><span class="kpi-label">Executado</span></div>
+        <div class="kpi passou"><span class="kpi-val">10</span><span class="kpi-label">Passou</span></div>
+        <div class="kpi falhou"><span class="kpi-val">0</span><span class="kpi-label">Falhou</span></div>
+        <div class="kpi bloqueado"><span class="kpi-val">0</span><span class="kpi-label">Bloqueado</span></div>
+        <div class="kpi nao-exec"><span class="kpi-val">0</span><span class="kpi-label">Não Executado</span></div>
+        <div class="kpi evid"><span class="kpi-val">18</span><span class="kpi-label">Screenshots PNG</span></div>
+      </div>
+      <div class="callout">
+        <strong>Conclusão objetiva desta rodada:</strong> Todos os 10 cenários planejados e aprovados (<code>CEN-01</code> a <code>CEN-10</code>) foram executados pela interface web e <strong>passaram</strong> com evidências visuais, validação de rede e zero erros não tratados no console. A decisão final de aceitar a entrega permanece humana e depende também da execução dos testes automatizados e checagem estática (<code>REV-01</code>).
+      </div>
+    </section>
+
+    <section id="hipoteses">
+      <h2>2. Hipóteses de Revisão (09-review-e-testes.md) Verificadas em Runtime</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hipótese investigada</th>
+              <th>Resultado</th>
+              <th>Evidência observada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>REV-07</strong></td>
+              <td>Possível <code>PendingModelChangesWarning</code> no EF Core 10 ao subir a API</td>
+              <td><span class="badge badge-passou">Descartada</span></td>
+              <td><code>Database.Migrate()</code> aplicou <code>20261129002143_AdicionarCamposCompraMovimentacao</code> sobre <code>cardplay.db</code> sem erro e a API subiu normalmente em <code>http://localhost:5080</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>REV-08</strong></td>
+              <td>Serialização JSON de <code>dataHora</code> em UTC com sufixo <code>Z</code> e conversão para fuso local</td>
+              <td><span class="badge badge-passou">Comprovada OK</span></td>
+              <td><code>GET /movimentacoes</code> retornou <code>"2026-12-04T02:23:21.336439Z"</code> e <code>"2026-12-04T02:20:19.4710815Z"</code>, exibidos corretamente em BRT (<code>03/12/2026, 23:23</code> e <code>23:20</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>REV-10</strong></td>
+              <td>Ergonomia do <code>ModalConfirmacaoCompra</code> em <code>360×640</code> e clique no fundo escuro</td>
+              <td><span class="badge badge-ok">Sem corte · Sem dismiss externo</span></td>
+              <td>Todos os textos e botões ficaram totalmente visíveis e clicáveis em <code>360×640</code>; confirmou-se que clicar no backdrop escuro não fecha o modal (fecha via <strong>Cancelar</strong>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="indice">
+      <h2>3. Índice de Cenários e Rastreabilidade</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Prio</th>
+              <th>Cenário</th>
+              <th>Critérios / Riscos</th>
+              <th>Status</th>
+              <th>Evidências</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#cen-01">CEN-01</a></td><td><span class="badge badge-prio">P0</span></td><td>Estado sem cartão ativo e barra inferior</td><td>CAC-07 (P9), D-02, PRE-12</td><td><span class="badge badge-passou">Passou</span></td><td>2 PNG</td></tr>
+            <tr><td><a href="#cen-02">CEN-02</a></td><td><span class="badge badge-prio">P0</span></td><td>Criação de cartão fictício e recarga inicial</td><td>PRE-01–PRE-05, base CAC-01</td><td><span class="badge badge-passou">Passou</span></td><td>3 PNG</td></tr>
+            <tr><td><a href="#cen-03">CEN-03</a></td><td><span class="badge badge-prio">P0</span></td><td>Modal de pré-confirmação e cancelamento sem débito</td><td>CAC-03, CAC-10</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-04">CEN-04</a></td><td><span class="badge badge-prio">P0</span></td><td>Compra concluída com saldo suficiente (R$ 20,00 → R$ 11,50)</td><td>CAC-01, CAC-02, CAC-04, CAC-10, CAC-11, REV-08</td><td><span class="badge badge-passou">Passou</span></td><td>3 PNG</td></tr>
+            <tr><td><a href="#cen-05">CEN-05</a></td><td><span class="badge badge-prio">P0</span></td><td>Erro de saldo insuficiente (R$ 32,90 com saldo R$ 11,50)</td><td>CAC-06, CAC-10, CAC-11</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-06">CEN-06</a></td><td><span class="badge badge-prio">P0</span></td><td>Limite: saldo igual ao preço (R$ 18,75 → R$ 0,00)</td><td>CAC-05, CAC-02, CAC-10, CAC-11</td><td><span class="badge badge-passou">Passou</span></td><td>2 PNG</td></tr>
+            <tr><td><a href="#cen-07">CEN-07</a></td><td><span class="badge badge-prio">P1</span></td><td>Limite pós-zero: compra com saldo R$ 0,00</td><td>CAC-06, CAC-11</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-08">CEN-08</a></td><td><span class="badge badge-prio">P1</span></td><td>Reload (F5), persistência e navegação entre abas</td><td>CAC-10, PRE-01</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-09">CEN-09</a></td><td><span class="badge badge-prio">P1</span></td><td>Responsividade (1280×800, 390×844, 360×640) e modal</td><td>PRE-11, PRE-12, REV-10</td><td><span class="badge badge-passou">Passou</span></td><td>3 PNG</td></tr>
+            <tr><td><a href="#cen-10">CEN-10</a></td><td><span class="badge badge-prio">P2</span></td><td>Regressão: recarga inválida (valor = 0)</td><td>AGENTS.md, PRE-02</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detalhes">
+      <h2>4. Execução Detalhada (Esperado × Observado)</h2>
+      <div class="filters" role="group" aria-label="Filtrar cenários por status">
+        <button class="filter-btn active" data-filter="all">Todos (10)</button>
+        <button class="filter-btn" data-filter="passou">Passou (10)</button>
+        <button class="filter-btn" data-filter="falhou">Falhou (0)</button>
+        <button class="filter-btn" data-filter="bloqueado">Bloqueado (0)</button>
+        <button class="filter-btn" data-filter="nao-executado">Não executado (0)</button>
+        <span class="filter-count" id="filterCount">Exibindo 10 de 10 cenários</span>
+      </div>
+
+      <div id="emptyMsg" class="empty-msg">Nenhum cenário encontrado com o status selecionado.</div>
+
+      <!-- CEN-01 -->
+      <article class="scenario-card" id="cen-01" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-01</span>
+            <h3>Estado sem cartão ativo e barra inferior</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-07 (P9), D-02, PRE-12</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Barra inferior com as 4 abas (ícone + rótulo sem corte); na aba Catálogo sem cartão salvo, aviso em azul solicitando cartão, 6 produtos visíveis e botões <strong>Usar cartão</strong> desabilitados sem abrir modal.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <code>localStorage</code> vazio no carregamento. Barra inferior exibiu Cartão, Recarga, Histórico e Catálogo completos. No Catálogo, exibiu o aviso azul, listou os 6 produtos do seed e manteve todos os botões desabilitados; clique no primeiro produto não abriu modal.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>GET /api/produtos</code> → <code>200 OK</code>. 0 erros de console (apenas avisos padrão de depreciação do React Native Web).</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen01-01-cartao-sem-cartao.png" alt="Aba Cartão sem cartão ativo">
+            <figcaption><span>Aba Cartão inicial (sem cartão)</span><a href="imagens/cen01-01-cartao-sem-cartao.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen01-02-catalogo-sem-cartao.png" alt="Aba Catálogo sem cartão ativo">
+            <figcaption><span>Catálogo sem cartão (aviso + desabilitado)</span><a href="imagens/cen01-02-catalogo-sem-cartao.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-02 -->
+      <article class="scenario-card" id="cen-02" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-02</span>
+            <h3>Criação de cartão fictício (Ana Teste CP001) e recarga inicial (R$ 20,00)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> Regressão PRE-01–PRE-05, base CAC-01</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Cartão criado com saldo R$ 0,00 e código <code>CP-XXXXXX</code>; recarga de R$ 20,00 registrada com mensagem de sucesso e saldo R$ 20,00; Histórico exibindo 1 item <code>+ R$ 20,00</code> em laranja.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Cartão <code>CP-BPMESK</code> criado com saldo R$ 0,00. Recarga <code>20</code> (<code>Recarga teste CP001</code>) exibiu <em>"Recarga registrada com sucesso."</em> e <code>Saldo atual: R$ 20,00</code>. Histórico exibiu 1 item <code>+ R$ 20,00</code> em laranja (<code>03/12/2026, 23:20</code>).
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /api/cartoes</code> → <code>201 Created</code>; <code>POST /api/cartoes/{id}/recargas</code> → <code>200 OK</code>; <code>GET /movimentacoes</code> → <code>200 OK</code>. 0 erros de console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen02-01-cartao-criado.png" alt="Cartão virtual CP-BPMESK criado">
+            <figcaption><span>Cartão CP-BPMESK criado (R$ 0,00)</span><a href="imagens/cen02-01-cartao-criado.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen02-02-recarga-20.png" alt="Recarga de R$ 20,00 concluída">
+            <figcaption><span>Recarga R$ 20,00 concluída</span><a href="imagens/cen02-02-recarga-20.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen02-03-historico-recarga.png" alt="Histórico exibindo recarga">
+            <figcaption><span>Histórico (+ R$ 20,00 em laranja)</span><a href="imagens/cen02-03-historico-recarga.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-03 -->
+      <article class="scenario-card" id="cen-03" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-03</span>
+            <h3>Modal de pré-confirmação e cancelamento sem débito (Café especial, R$ 8,50)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-03, CAC-10</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Modal exibe produto, descrição, <code>1 unidade</code>, <code>Valor a debitar: R$ 8,50</code>, <code>Saldo atual: R$ 20,00</code> e botões <strong>Cancelar</strong> / <strong>Confirmar compra</strong>. Cancelar fecha sem debitar nem registrar.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Todos os campos conferidos no modal. Ao clicar em <strong>Cancelar</strong>, modal fechou sem banner de sucesso, saldo seguiu R$ 20,00 e Histórico manteve apenas 1 registro.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> Nenhuma chamada <code>POST /compras</code> enviada. 0 erros de console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen03-01-modal-confirmar-cafe.png" alt="Modal Confirmar compra aberto para Café especial">
+            <figcaption><span>Modal Confirmar compra (Café especial)</span><a href="imagens/cen03-01-modal-confirmar-cafe.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-04 -->
+      <article class="scenario-card" id="cen-04" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-04</span>
+            <h3>Compra concluída com saldo suficiente (Café especial, R$ 20,00 → R$ 11,50)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-01, CAC-02, CAC-04, CAC-10, CAC-11, REV-08</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Compra concluída, banner de sucesso, saldo atualizado para R$ 11,50 no Catálogo e na aba Cartão; Histórico com 2 registros (<code>Café especial</code>, <code>Compra · 1 un.</code>, <code>- R$ 8,50</code> azul no topo + recarga laranja abaixo) e fuso local correto.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Modal fechou, banner <em>"Compra realizada com sucesso."</em> exibido, saldo atualizado para R$ 11,50 no Catálogo e no Cartão. Histórico exibiu 2 registros em ordem decrescente com horário local exato (<code>03/12/2026, 23:23</code>).
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /compras</code> → <code>200 OK</code> (<code>saldo: 11.5</code>); <code>GET /movimentacoes</code> → <code>200 OK</code> com <code>tipo: "Compra"</code>, <code>quantidade: 1</code>, <code>nomeProduto: "Café especial"</code> e <code>dataHora: "2026-12-04T02:23:21.336439Z"</code> (REV-08 OK). 0 erros de console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen04-01-catalogo-pos-compra.png" alt="Catálogo pós-compra com banner de sucesso e saldo R$ 11,50">
+            <figcaption><span>Catálogo pós-compra (R$ 11,50)</span><a href="imagens/cen04-01-catalogo-pos-compra.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen04-02-cartao-saldo-11-50.png" alt="Cartão virtual atualizado para R$ 11,50">
+            <figcaption><span>Aba Cartão atualizada (R$ 11,50)</span><a href="imagens/cen04-02-cartao-saldo-11-50.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen04-03-historico-compra-recarga.png" alt="Histórico com compra em azul e recarga em laranja">
+            <figcaption><span>Histórico (Compra + Recarga)</span><a href="imagens/cen04-03-historico-compra-recarga.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-05 -->
+      <article class="scenario-card" id="cen-05" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-05</span>
+            <h3>Erro de saldo insuficiente (Livro ilustrado, R$ 32,90 com saldo R$ 11,50)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-06, CAC-10, CAC-11</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Compra rejeitada; modal permanece aberto exibindo mensagem de saldo insuficiente em vermelho (<code>coral</code>); saldo segue R$ 11,50 e Histórico segue com 2 registros.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Modal permaneceu aberto exibindo em coral: <em>"Saldo insuficiente para concluir a compra."</em>. Após cancelar, saldo seguiu R$ 11,50 e Histórico manteve exatamente 2 registros.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /compras</code> → <code>400 Bad Request</code> (<code>ProblemDetails</code>: <code>SaldoInsuficienteException</code>). Apenas log HTTP 400 esperado no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen05-01-modal-erro-saldo-insuficiente.png" alt="Modal com erro de saldo insuficiente">
+            <figcaption><span>Erro de saldo insuficiente no modal</span><a href="imagens/cen05-01-modal-erro-saldo-insuficiente.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-06 -->
+      <article class="scenario-card" id="cen-06" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-06</span>
+            <h3>Limite: saldo exatamente igual ao preço (Lanche da tarde, R$ 18,75 → R$ 0,00)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P0</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-05, CAC-02, CAC-10, CAC-11</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Após recarga de R$ 7,25 (saldo R$ 18,75), compra de <code>Lanche da tarde</code> (R$ 18,75) concluída com saldo final R$ 0,00 e 4 registros ordenados no Histórico.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Recarga de ajuste elevou saldo para R$ 18,75; compra concluída com banner de sucesso, saldo final R$ 0,00 no Catálogo e na aba Cartão, e 4 registros no Histórico (<code>Lanche da tarde - R$ 18,75</code> no topo).
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /recargas</code> (<code>7.25</code>) → <code>200 OK</code> (<code>saldo: 18.75</code>); <code>POST /compras</code> → <code>200 OK</code> (<code>saldo: 0.00</code>). 0 erros novos de console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen06-01-catalogo-pos-compra-zero.png" alt="Catálogo após compra que zerou o saldo">
+            <figcaption><span>Catálogo pós-compra (saldo R$ 0,00)</span><a href="imagens/cen06-01-catalogo-pos-compra-zero.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen06-02-historico-4-registros.png" alt="Histórico com 4 movimentações">
+            <figcaption><span>Histórico com 4 registros ordenados</span><a href="imagens/cen06-02-historico-4-registros.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-07 -->
+      <article class="scenario-card" id="cen-07" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-07</span>
+            <h3>Limite pós-zero: compra com saldo R$ 0,00 (Adesivo CardPlay, R$ 4,00)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P1</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-06, CAC-11 (saldo nunca negativo)</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Compra rejeitada com saldo insuficiente; saldo permanece R$ 0,00 (nunca negativo); Histórico segue com 4 registros.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Modal permaneceu aberto exibindo <em>"Saldo insuficiente para concluir a compra."</em> em coral. Após cancelar, saldo permaneceu R$ 0,00 e Histórico manteve 4 registros.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /compras</code> → <code>400 Bad Request</code> (<code>SaldoInsuficienteException</code>). Apenas log HTTP 400 esperado no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen07-01-modal-erro-saldo-zero.png" alt="Erro de saldo insuficiente com saldo zerado">
+            <figcaption><span>Erro no modal com saldo R$ 0,00</span><a href="imagens/cen07-01-modal-erro-saldo-zero.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-08 -->
+      <article class="scenario-card" id="cen-08" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-08</span>
+            <h3>Reload da página (F5), persistência e navegação entre abas</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P1</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> CAC-10, PRE-01</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Após reload (F5), o cartão salvo é restaurado automaticamente com saldo R$ 0,00 e os 4 registros preservados na mesma ordem; checar comportamento de URL e voltar/avançar.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Cartão <code>CP-BPMESK</code> restaurado automaticamente com saldo R$ 0,00 e 4 movimentações íntegras nas 4 abas. A URL permanece fixa em <code>http://localhost:8081/</code> (Bottom Tabs sem web linking); <code>Voltar</code> vai para <code>about:blank</code> e <code>Avançar</code> restaura o app e o cartão.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> Reload disparou <code>GET /api/cartoes/{id}</code> e <code>GET /movimentacoes</code> (ambos <code>200 OK</code>). 0 erros de console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen08-01-cartao-apos-reload.png" alt="Aba Cartão restaurada após reload">
+            <figcaption><span>Cartão restaurado após F5 (R$ 0,00)</span><a href="imagens/cen08-01-cartao-apos-reload.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-09 -->
+      <article class="scenario-card" id="cen-09" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-09</span>
+            <h3>Responsividade (1280×800, 390×844, 360×640), barra inferior e ergonomia do modal</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P1</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> PRE-11, PRE-12, REV-10, docs/ui.md</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewports:</strong> 1280×800 · 390×844 · 360×640</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <code>&gt;= 720px</code> exibe grade de 2 colunas; <code>&lt; 720px</code> exibe 1 coluna; barra inferior exibe ícones e rótulos completos sem corte; modal legível em <code>360×640</code>.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Em <code>1280×800</code>, 2 colunas; em <code>390×844</code>, 1 coluna com barra inferior completa; em <code>360×640</code>, <code>ModalConfirmacaoCompra</code> (Camiseta lúdica) exibiu todos os textos e botões sem corte/overflow (clique no fundo escuro não fecha; fecha via <strong>Cancelar</strong>).
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> 0 erros de console em todos os viewports.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen09-01-catalogo-2-colunas-1280x800.png" alt="Catálogo em 2 colunas em 1280x800">
+            <figcaption><span>Catálogo 2 colunas (1280×800)</span><a href="imagens/cen09-01-catalogo-2-colunas-1280x800.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen09-02-catalogo-1-coluna-390x844.png" alt="Catálogo em 1 coluna em 390x844">
+            <figcaption><span>Catálogo 1 coluna (390×844)</span><a href="imagens/cen09-02-catalogo-1-coluna-390x844.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen09-03-modal-estreito-360x640.png" alt="ModalConfirmacaoCompra em 360x640">
+            <figcaption><span>Modal sem corte em 360×640</span><a href="imagens/cen09-03-modal-estreito-360x640.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-10 -->
+      <article class="scenario-card" id="cen-10" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-10</span>
+            <h3>Regressão: recarga inválida (valor = 0)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">P2</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>Critérios:</strong> AGENTS.md, PRE-02</span>
+          <span><strong>URL:</strong> http://localhost:8081/</span>
+          <span><strong>Viewport:</strong> 1280×800</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            Recarga com valor <code>0</code> rejeitada com erro visível na tela; saldo permanece R$ 0,00; nenhuma nova movimentação criada.
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            Exibiu <em>"A recarga deve ter valor maior que zero."</em> na aba Recarga; saldo seguiu R$ 0,00 e Histórico permaneceu com exatamente 4 registros.
+          </div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>POST /recargas</code> (<code>{"valor":0,"descricao":"Recarga"}</code>) → <code>400 Bad Request</code> (<code>RecargaInvalidaException</code>). Apenas log HTTP 400 esperado no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen10-01-recarga-invalida-zero.png" alt="Erro de recarga inválida com valor 0">
+            <figcaption><span>Erro de recarga inválida (valor 0)</span><a href="imagens/cen10-01-recarga-invalida-zero.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <section id="limites">
+      <h2>5. Falhas, Bloqueios, Limites de Cobertura e Próximos Passos</h2>
+      <ul>
+        <li><strong>Defeitos de produto encontrados nesta rodada:</strong> 0.</li>
+        <li><strong>Bloqueio transitório de ambiente (resolvido):</strong> na primeira tentativa do <code>CEN-01</code>, o Chrome DevTools MCP não localizou <code>DevToolsActivePort</code>; após o usuário habilitar a depuração remota em <code>chrome://inspect/#remote-debugging</code> e aprovar o diálogo de permissão, a execução ocorreu integralmente no Chrome local visível.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>O que esta navegação web NÃO comprova (limites explícitos):</strong>
+        <ul>
+          <li><strong>Android / iOS nativo:</strong> execução restrita ao Expo Web (<code>react-native-web</code>) no Chrome Windows.</li>
+          <li><strong>Produto indisponível (<code>CAC-08</code> / <code>REV-12</code>):</strong> os 6 produtos do seed são <code>Disponivel = true</code>; o banco não foi alterado manualmente.</li>
+          <li><strong>Cartão/produto inexistente via API (<code>CAC-07</code>, <code>CAC-08</code>) e falha de persistência/rollback SQLite (<code>CAC-09</code>):</strong> não acionáveis por cliques comuns na UI.</li>
+          <li><strong>Concorrência simultânea (<code>REV-02</code>), janela sub-frame de duplo toque (<code>REV-03</code>) e falha isolada de <code>GET /movimentacoes</code> (<code>REV-04</code>):</strong> fora do escopo desta navegação manual.</li>
+          <li><strong>Build, suíte de testes e TypeScript (<code>REV-01</code>):</strong> permanecem pendentes de registro formal (<code>dotnet build</code>, <code>dotnet test</code>, <code>npx tsc --noEmit</code>).</li>
+        </ul>
+      </div>
+      <h3 style="margin-top:16px;">Próximos passos sugeridos</h3>
+      <ul>
+        <li>Executar e registrar <code>dotnet build backend/CardPlay.sln</code>, <code>dotnet test backend/CardPlay.sln</code> e <code>cd mobile &amp;&amp; npx tsc --noEmit</code> para fechar <code>REV-01</code>.</li>
+        <li>Decidir formalmente as pendências humanas listadas em <code>09-review-e-testes.md</code> §4 (<code>D-00</code>/<code>P0</code>, <code>REV-02</code>–<code>REV-06</code>).</li>
+        <li>Complementar com validação em dispositivo/emulador Android ou iOS caso a entrega exija comprovação nativa.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da evidência">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lightboxCaption">Evidência</strong>
+        <button class="lightbox-close" id="lightboxClose">Fechar (Esc)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="">
+    </div>
+  </div>
+
+  <footer>
+    CardPlay · Demanda CP-001 · Relatório offline gerado a partir de evidências reais capturadas em 03/12/2026 · Versão Markdown: <a href="relatorio.md">relatorio.md</a>
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.scenario-card');
+      const countEl = document.getElementById('filterCount');
+      const emptyEl = document.getElementById('emptyMsg');
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          let visible = 0;
+          cards.forEach(function (card) {
+            const match = filter === 'all' || card.getAttribute('data-status') === filter;
+            card.classList.toggle('hidden', !match);
+            if (match) visible++;
+          });
+          countEl.textContent = 'Exibindo ' + visible + ' de ' + cards.length + ' cenários';
+          emptyEl.style.display = visible === 0 ? 'block' : 'none';
+        });
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      const lbCap = document.getElementById('lightboxCaption');
+      const lbClose = document.getElementById('lightboxClose');
+
+      document.querySelectorAll('.gallery img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lbImg.src = img.getAttribute('src');
+          lbImg.alt = img.getAttribute('alt') || '';
+          lbCap.textContent = img.getAttribute('alt') || 'Evidência';
+          lightbox.classList.add('open');
+        });
+      });
+
+      function closeLightbox() { lightbox.classList.remove('open'); }
+      lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+    })();
+  </script>
+</body>
+</html>
